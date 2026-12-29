@@ -95,7 +95,13 @@ Root on USB (no initrd modules needed):
 
 ```
 USB, USB_XHCI_HCD, USB_XHCI_MTK, PHY_MTK_TPHY,
-USB_STORAGE, USB_UAS, SCSI, BLK_DEV_SD, EXT4_FS   = y
+USB_STORAGE, USB_UAS, SCSI, BLK_DEV_SD = y
+
+Common local filesystems are built in so the trampoline can mount any of them
+without initrd filesystem modules; init.sh lets util-linux mount probe the type:
+EXT4_FS, XFS_FS, BTRFS_FS, F2FS_FS, SQUASHFS, FAT_FS/MSDOS_FS/VFAT_FS,
+EXFAT_FS, NTFS3_FS/NTFS_FS, EROFS_FS, ISO9660_FS, UDF_FS, HFS_FS, HFSPLUS_FS = y
+NLS_UTF8, NLS_CODEPAGE_437, NLS_ISO8859_1 = y
 ```
 
 `nix/infra` (the mesh/router stack this machine would join):

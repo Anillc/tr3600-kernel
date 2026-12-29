@@ -50,10 +50,12 @@ mount_usb() {
 
   for dev in "$root" /dev/sda /dev/sda1; do
     [ -n "$dev" ] || continue
-    if mount -t ext4 -o rw "$dev" /mnt 2>/dev/null; then
+    # No -t: let mount/libblkid probe the filesystem. Common root filesystems
+    # are built into the kernel so this works without initrd fs modules.
+    if mount -o rw "$dev" /mnt 2>/dev/null; then
       return 0
     fi
-    if mount -t ext4 -o ro "$dev" /mnt 2>/dev/null; then
+    if mount -o ro "$dev" /mnt 2>/dev/null; then
       return 0
     fi
   done
@@ -146,7 +148,6 @@ start 192.168.77.100
 end 192.168.77.200
 interface $lan
 option subnet 255.255.255.0
-option router 192.168.77.1
 lease_file /run/udhcpd.leases
 EOF
     udhcpd -f /etc/udhcpd.conf >/dev/null 2>&1 &
