@@ -12,6 +12,8 @@
 	compatible = "cudy,tr3600-v1", "mediatek,mt7987b", "mediatek,mt7987";
 
 	aliases {
+		ethernet0 = &gmac0;
+		ethernet1 = &gmac1;
 		label-mac-device = &gmac1;
 		led-boot = &led_status_red;
 		led-failsafe = &led_status_blue;
