@@ -145,8 +145,8 @@ Optional, only if the node runs more than the mesh stack:
 
 ## Flashing the bootloader FIT
 
-The bootloader FIT is the second-stage U-Boot with its embedded control DTB;
-it is the only thing written to the TR3600's NAND. By default it goes into slot 1
+The bootloader FIT is the second-stage U-Boot plus the official control DTB as
+its `fdt` subimage; it is the only thing written to the TR3600's NAND. By default it goes into slot 1
 (`kernel2`), leaving slot 0 (`kernel`) as the rollback slot.
 
 1. Download `tr3600-bootloader-fit.itb` and
@@ -203,7 +203,8 @@ The mode switch is GPIO0 (active low), read by the second-stage U-Boot:
 
 - **switch off** (GPIO0 high): run `usb start; bootflow scan -lb usb` and boot
   the extlinux configuration from the USB NixOS disk (the partition must have
-  `/boot/extlinux/extlinux.conf`).
+  `/boot/extlinux/extlinux.conf`). The extlinux menu waits 5 seconds for a
+  generation choice on the serial console.
 
 No serial connection is required; serial remains available as a 115200 8n1
 fallback.

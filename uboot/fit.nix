@@ -11,6 +11,7 @@ stdenv.mkDerivation {
     runHook preBuild
 
     cp ${u-boot}/u-boot.bin ./u-boot.bin
+    cp ${u-boot}/u-boot.dtb ./u-boot.dtb
     cp ${./fit.its} ./fit.its
 
     mkimage -f fit.its fit.itb
