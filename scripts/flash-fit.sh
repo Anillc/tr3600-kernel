@@ -137,7 +137,7 @@ if [ "$DEFICIT" -gt 0 ]; then
   echo "missing $DEFICIT LEBs for $VOL" >&2
 
   # The paired rootfs of the inactive slot is unused once this slot carries
-  # the trampoline; removing it is safe and does not touch the running system.
+  # the second-stage U-Boot; removing it is safe and does not touch the running system.
   if { [ -z "$CUR_SLOT" ] || [ "$SLOT" != "$CUR_SLOT" ]; } &&
      PD=$(voldev "$PAIR"); then
     P_LEBS=$(lebcount "$PD")

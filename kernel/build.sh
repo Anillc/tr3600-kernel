@@ -2,7 +2,7 @@
 # Build the TR3600 kernel + module tree with OpenWrt's build system and
 # package it for consumption by a NixOS system.
 #
-# Reproducible inputs:
+# Reproducible inputs (under kernel/):
 #   - openwrt-rev (pinned commit)
 #   - dts/ (board dts, not in upstream OpenWrt)
 #   - patches/tr3600-device.mk (device definition)
@@ -15,11 +15,12 @@
 #   manifest.json
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+KERNEL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$KERNEL_DIR/.." && pwd)"
 WORK="${WORK:-$ROOT/work}"
 DIST="$ROOT/dist"
 JOBS="${JOBS:-$(nproc)}"
-REV="$(tr -d '[:space:]' < "$ROOT/openwrt-rev")"
+REV="$(tr -d '[:space:]' < "$KERNEL_DIR/openwrt-rev")"
 
 OW="$WORK/openwrt"
 
@@ -46,21 +47,21 @@ git -C "$OW" clean -qfd
 # 2. TR3600 board support + kernel config
 # ---------------------------------------------------------------------------
 log "adding TR3600 dts and device definition"
-cp "$ROOT/dts/mt7987.dtsi" \
-   "$ROOT/dts/mt7987a.dtsi" \
-   "$ROOT/dts/mt7987b.dtsi" \
-   "$ROOT/dts/mt7987b-cudy-tr3600-v1.dts" \
+cp "$KERNEL_DIR/dts/mt7987.dtsi" \
+   "$KERNEL_DIR/dts/mt7987a.dtsi" \
+   "$KERNEL_DIR/dts/mt7987b.dtsi" \
+   "$KERNEL_DIR/dts/mt7987b-cudy-tr3600-v1.dts" \
    "$OW/target/linux/mediatek/dts/"
-cat "$ROOT/patches/tr3600-device.mk" >> "$OW/target/linux/mediatek/image/filogic.mk"
+cat "$KERNEL_DIR/patches/tr3600-device.mk" >> "$OW/target/linux/mediatek/image/filogic.mk"
 
 # OpenWrt's Kernel/Configure/Default appends CONFIG_KERNEL_* values from the
 # top-level .config after the target config fragments. Patch it to append our
 # combined fragment last to .config.target so it wins over the original target
 # config and those KERNEL_* defaults; otherwise options such as SECURITY,
 # AUDIT, FTRACE and DEFAULT_BBR get forced back to OpenWrt's defaults.
-cat "$ROOT/config/kernel.fragment" "$ROOT/config/host-features.fragment" \
+cat "$KERNEL_DIR/config/kernel.fragment" "$KERNEL_DIR/config/host-features.fragment" \
   > "$OW/tr3600-kernel.fragment"
-git -C "$OW" apply --whitespace=nowarn "$ROOT/patches/kernel-fragment-order.patch"
+git -C "$OW" apply --whitespace=nowarn "$KERNEL_DIR/patches/kernel-fragment-order.patch"
 
 # ---------------------------------------------------------------------------
 # 3. Build
@@ -77,8 +78,7 @@ git -C "$OW" apply --whitespace=nowarn "$ROOT/patches/kernel-fragment-order.patc
   echo "CONFIG_KERNEL_CGROUP_FREEZER=y"
   echo "CONFIG_KERNEL_CGROUP_DEVICE=y"
   # The target builds a separate initramfs image; choose zstd for that image.
-  # kernel.fragment keeps RD_ZSTD=y for both the NixOS initrd and the
-  # trampoline/rescue initrd.
+  # kernel.fragment keeps RD_ZSTD=y for the NixOS initrd.
   echo "CONFIG_TARGET_INITRAMFS_COMPRESSION_ZSTD=y"
   echo "# CONFIG_TARGET_INITRAMFS_COMPRESSION_XZ is not set"
   # NF_TABLES is a module, so NFT_SOCKET can only be a module too. Select its
@@ -143,7 +143,6 @@ for sym in \
   CONFIG_DEVTMPFS CONFIG_AUTOFS_FS CONFIG_PSI \
   CONFIG_CGROUP_FREEZER CONFIG_CGROUP_DEVICE \
   CONFIG_CRYPTO_USER_API_HASH CONFIG_RD_ZSTD \
-  CONFIG_KEXEC_FILE CONFIG_HOTPLUG_CPU CONFIG_GPIO_SYSFS CONFIG_GPIO_SYSFS_LEGACY \
   CONFIG_SECCOMP CONFIG_SECCOMP_FILTER CONFIG_PACKET CONFIG_INET CONFIG_IPV6 \
   CONFIG_FW_LOADER_COMPRESS CONFIG_FW_LOADER_COMPRESS_ZSTD \
   CONFIG_USB_XHCI_MTK CONFIG_USB_STORAGE CONFIG_USB_UAS CONFIG_EXT4_FS \

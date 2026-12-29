@@ -1,4 +1,4 @@
-# Appended to target/linux/mediatek/image/filogic.mk by scripts/build.sh.
+# Appended to target/linux/mediatek/image/filogic.mk by kernel/build.sh.
 #
 # Same device definition as the known-good local OpenWrt tree, plus the USB
 # storage kmods (the NixOS root lives on a USB stick).

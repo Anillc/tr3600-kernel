@@ -1,7 +1,7 @@
 # Common kernel features enabled to match the host NixOS kernel's default
 # feature set (hardware drivers, architecture-specific options, tests and
 # deprecated interfaces excluded). Applied after kernel.fragment; see
-# scripts/build.sh and patches/kernel-fragment-order.patch.
+# kernel/build.sh and kernel/patches/kernel-fragment-order.patch.
 # CONFIG_ADFS_FS_RW is not set
 # CONFIG_AFS_DEBUG is not set
 # CONFIG_AFS_DEBUG_CURSOR is not set

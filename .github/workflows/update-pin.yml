@@ -29,7 +29,7 @@ jobs:
         run: |
           rev=$(git ls-remote https://github.com/openwrt/openwrt.git refs/heads/main | cut -f1)
           echo "rev=$rev" >> "$GITHUB_OUTPUT"
-          echo "current=$(cat openwrt-rev)" >> "$GITHUB_OUTPUT"
+          echo "current=$(cat kernel/openwrt-rev)" >> "$GITHUB_OUTPUT"
 
       - name: Commit new pin and start a build
         if: steps.latest.outputs.rev != steps.latest.outputs.current
@@ -37,10 +37,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REV: ${{ steps.latest.outputs.rev }}
         run: |
-          echo "$REV" > openwrt-rev
+          echo "$REV" > kernel/openwrt-rev
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add openwrt-rev
+          git add kernel/openwrt-rev
           git commit -m "openwrt: bump to ${REV:0:12}"
           git push
           # Pushes made with GITHUB_TOKEN do not trigger workflows; start the

@@ -22,24 +22,10 @@ CONFIG_FW_LOADER_COMPRESS_ZSTD=y
 # Exposed by the parent above; openconfig must not stop on a NEW symbol.
 # CONFIG_FW_LOADER_COMPRESS_XZ is not set
 
-# NixOS' initrd and the trampoline/rescue initrd are zstd cpio images.
+# The NixOS initrd is a zstd cpio image.
 CONFIG_RD_ZSTD=y
 
-# The same kernel is used both for the flash trampoline and for normal NixOS.
-# Keep kexec enabled so the trampoline can load a USB generation (and so
-# NixOS can use systemctl kexec). arm64 requires CPU hotplug for kexec;
-# without it machine_kexec_prepare() fails with EBUSY ("CPUs are stuck").
-# Do not enable CRASH_DUMP here: it exposes the interactive PROC_VMCORE
-# symbol and is not needed for kexec.
-CONFIG_HOTPLUG_CPU=y
-CONFIG_KEXEC_FILE=y
-# CONFIG_KEXEC_SIG is not set
-
-# The rescue-initrd switch is read through the legacy GPIO sysfs interface.
-CONFIG_GPIO_SYSFS=y
-CONFIG_GPIO_SYSFS_LEGACY=y
-
-# Static OpenSSH's privilege-separation sandbox uses seccomp filters.
+# systemd and sandboxed services use seccomp filters.
 CONFIG_SECCOMP=y
 CONFIG_SECCOMP_FILTER=y
 
