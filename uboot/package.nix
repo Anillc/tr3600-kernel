@@ -43,7 +43,6 @@ let
       CONFIG_CMD_EXT4=y
       CONFIG_CMD_FAT=y
       CONFIG_CMD_FS_GENERIC=y
-      CONFIG_CMD_UBI=y
       CONFIG_USB=y
       CONFIG_USB_XHCI_HCD=y
       CONFIG_USB_XHCI_MTK=y
